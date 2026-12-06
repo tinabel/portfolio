@@ -28,14 +28,20 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 SECRET_KEY = os.getenv("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Opt in for local development with DEBUG=true in .env.
+DEBUG = os.getenv("DEBUG", "false").lower() == "true"
 
-ALLOWED_HOSTS = ["*", "https://bellvance.com", "http://www.bellvance.com"]
+# Comma-separated override, e.g. ALLOWED_HOSTS="bellvance.com,www.bellvance.com"
+ALLOWED_HOSTS = os.getenv(
+    "ALLOWED_HOSTS",
+    "bellvance.com,www.bellvance.com,django-server-production-636a.up.railway.app,localhost,127.0.0.1",
+).split(",")
 
-# FORM SUBMISSION
-# Comment out the following line and place your railway URL, and your production URL in the array.
-# CSRF_TRUSTED_ORIGINS = ["*"]
-CSRF_TRUSTED_ORIGINS = ["https://bellvance.com", "https://www.bellvance.com"]
+# Behind nginx/Railway TLS termination: trust the forwarded scheme and keep cookies HTTPS-only.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
